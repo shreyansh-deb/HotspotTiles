@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle inner halo around broadcast node -->
+    <path
+        android:fillColor="#2600E5FF"
+        android:pathData="M54,52m-8.6,0a8.6,8.6 0 1,0 17.2,0a8.6,8.6 0 1,0 -17.2,0" />
+
+    <!-- Bold outer split arcs (dual-band switching symmetry, safely inside 66dp zone) -->
+    <!-- Left arc: electric cyan (#00E5FF) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M39.2,68.8 A22.5,22.5 0 0,1 39.2,35.2"
+        android:strokeWidth="4.4"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="39"
+                android:endY="69"
+                android:startX="39"
+                android:startY="35"
+                android:type="linear">
+                <item
+                    android:color="#FF00E5FF"
+                    android:offset="0" />
+                <item
+                    android:color="#FF18D9DE"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Right arc: luminous teal (#2DD4BF) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M68.8,35.2 A22.5,22.5 0 0,1 68.8,68.8"
+        android:strokeWidth="4.4"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="69"
+                android:endY="69"
+                android:startX="69"
+                android:startY="35"
+                android:type="linear">
+                <item
+                    android:color="#FF2DD4BF"
+                    android:offset="0" />
+                <item
+                    android:color="#FF00E5FF"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle inner concentric signal arcs -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M45.0,61.6 A13.2,13.2 0 0,1 45.0,42.4"
+        android:strokeWidth="2.8"
+        android:strokeColor="#AA00E5FF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M63.0,42.4 A13.2,13.2 0 0,1 63.0,61.6"
+        android:strokeWidth="2.8"
+        android:strokeColor="#AA2DD4BF"
+        android:strokeLineCap="round" />
+
+    <!-- Minimalist tower mast + rounded base chevron -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,56.5 L54,75.0"
+        android:strokeWidth="4.0"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="54"
+                android:endY="76"
+                android:startX="54"
+                android:startY="56"
+                android:type="linear">
+                <item
+                    android:color="#FF00E5FF"
+                    android:offset="0" />
+                <item
+                    android:color="#FF2DD4BF"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M48.0,75.0 L60.0,75.0"
+        android:strokeWidth="4.0"
+        android:strokeColor="#FF2DD4BF"
+        android:strokeLineCap="round" />
+
+    <!-- Primary glowing broadcast node -->
+    <path android:pathData="M54,52m-5.4,0a5.4,5.4 0 1,0 10.8,0a5.4,5.4 0 1,0 -10.8,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="59"
+                android:endY="57"
+                android:startX="49"
+                android:startY="47"
+                android:type="linear">
+                <item
+                    android:color="#FF5CF2FF"
+                    android:offset="0" />
+                <item
+                    android:color="#FF2DD4BF"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

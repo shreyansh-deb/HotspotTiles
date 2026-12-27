@@ -1,0 +1,34 @@
+<resources>
+    <color name="ic_launcher_bg">#11161D</color>
+
+    <!-- Matte obsidian-slate canvas & tonal surfaces -->
+    <color name="bg_window">#0B0E11</color>
+    <color name="bg_surface">#141920</color>
+    <color name="bg_surface_elevated">#1B222C</color>
+    <color name="bg_recessed">#080B0E</color>
+    <color name="divider_subtle">#222A35</color>
+    <color name="stroke_subtle">#252E3A</color>
+
+    <!-- High-contrast typography (all >= 4.5:1 against dark surfaces) -->
+    <color name="text_primary">#E8EEF5</color>
+    <color name="text_secondary">#9AA6B4</color>
+    <color name="text_on_light">#0B0E11</color>
+
+    <!-- Primary CTA (crisp hardware alabaster) -->
+    <color name="cta_surface">#E8EEF5</color>
+    <color name="cta_on_surface">#0B0E11</color>
+
+    <!-- Semantic Signal States (contrast-checked >= 4.5:1) -->
+    <color name="signal_emerald">#56D98B</color>
+    <color name="signal_emerald_container">#132E20</color>
+    <color name="signal_emerald_stroke">#2C8552</color>
+
+    <color name="signal_amber">#F2B84B</color>
+    <color name="signal_amber_container">#2A200D</color>
+
+    <color name="signal_red">#FF847A</color>
+    <color name="signal_red_container">#2D1516</color>
+
+    <color name="pill_muted_bg">#1F2732</color>
+    <color name="pill_muted_fg">#A6B1BF</color>
+</resources>

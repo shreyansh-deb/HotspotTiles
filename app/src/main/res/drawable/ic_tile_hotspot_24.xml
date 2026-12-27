@@ -1,0 +1,41 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Top half: hotspot broadcast arcs -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,7.6a1.15,1.15 0 1,0 0,2.3a1.15,1.15 0 1,0 0,-2.3z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M9.2,6.4 A3.6,3.6 0 0,1 14.8,6.4"
+        android:strokeWidth="1.65"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M7.3,4.2 A6.2,6.2 0 0,1 16.7,4.2"
+        android:strokeWidth="1.65"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Bottom half: bold geometric "2.4" -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M4.3,15.5 C4.3,14.4 5.3,13.7 6.65,13.7 C8.0,13.7 9.0,14.4 9.0,15.5 C9.0,16.5 8.2,17.2 7.1,17.9 L4.3,20.1 L9.1,20.1"
+        android:strokeWidth="1.7"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12.0,19.15a0.95,0.95 0 1,0 0,1.9a0.95,0.95 0 1,0 0,-1.9z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M18.3,13.7 L14.7,18.3 L19.8,18.3 M18.3,13.7 L18.3,20.1"
+        android:strokeWidth="1.7"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

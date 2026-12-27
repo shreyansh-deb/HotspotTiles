@@ -1,0 +1,59 @@
+<resources>
+    <string name="app_name">HotspotTiles</string>
+    <string name="tile_24_label">2.4 GHz</string>
+    <string name="tile_5_label">5 GHz · 6</string>
+    <string name="tile_dual_label">Dual Band</string>
+    <string name="tile_24_active_subtitle">Hotspot</string>
+    <string name="tile_5_active_subtitle">Wi-Fi 6</string>
+    <string name="tile_dual_active_subtitle">2.4 + 5 GHz</string>
+    <string name="tile_off_subtitle">Off</string>
+
+    <string name="service_checking">Checking</string>
+    <string name="service_running">Running</string>
+    <string name="service_stopped">Stopped</string>
+    <string name="service_subtitle_running">Local daemon active · uid 2000</string>
+    <string name="service_subtitle_paired_wss">Paired · auto-enables Wireless ADB</string>
+    <string name="service_subtitle_paired">Paired · enable Wireless Debugging to start</string>
+    <string name="service_subtitle_unpaired">Pair once with Wireless Debugging</string>
+
+    <string name="btn_start_service">Start service</string>
+    <string name="btn_starting">Starting…</string>
+    <string name="btn_pair_device">Pair device</string>
+    <string name="btn_manual_pair">Enter code manually</string>
+    <string name="btn_repair">Re-pair device</string>
+
+    <string name="label_band">Band</string>
+    <string name="label_standard">Standard</string>
+    <string name="label_status_on">ON</string>
+    <string name="label_status_off">OFF</string>
+    <string name="label_status_offline">OFFLINE</string>
+    <string name="preset_24_title">2.4 GHz</string>
+    <string name="preset_24_sub">Max range</string>
+    <string name="preset_5_title">5 GHz</string>
+    <string name="preset_5_sub">Wi-Fi 6 · Fast</string>
+    <string name="preset_5_sub_plain">Higher speed</string>
+    <string name="preset_dual_title">Dual Band</string>
+    <string name="preset_dual_sub">2.4 + 5 GHz simultaneously</string>
+    <string name="note_24_only">Your device hardware only supports 2.4 GHz hotspots.</string>
+    <string name="btn_turn_off">Turn off hotspot</string>
+
+    <string name="section_qs_tiles">Quick Settings</string>
+    <string name="section_qs_subtitle">Pin one-tap presets to your shade</string>
+    <string name="btn_pin_24">Pin 2.4 GHz</string>
+    <string name="btn_pin_5">Pin 5 GHz</string>
+    <string name="btn_pin_dual">Pin Dual Band</string>
+
+    <string name="btn_show_log">Show debug log</string>
+    <string name="btn_hide_log">Hide debug log</string>
+    <string name="btn_got_it">Got it</string>
+    <string name="how_to_use_title">How to use</string>
+    <string name="how_to_use_cd">How to use HotspotTiles</string>
+
+    <string name="guide_step_1_title">Pair once</string>
+    <string name="guide_step_1_body">Enable Wireless Debugging, tap Pair device, and reply with the 6-digit code in the notification.</string>
+    <string name="guide_step_2_title">Start the service</string>
+    <string name="guide_step_2_body">Runs locally in the background and survives Wi-Fi changes. Restart with one tap after a reboot.</string>
+    <string name="guide_step_3_title">Pin Quick Settings tiles</string>
+    <string name="guide_step_3_body">Use Pin 2.4 GHz and Pin 5 GHz to switch bands straight from your shade.</string>
+    <string name="log_empty">No log entries yet.</string>
+</resources>
