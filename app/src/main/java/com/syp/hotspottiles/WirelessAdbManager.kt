@@ -31,6 +31,8 @@ import io.github.muntashirakon.adb.AbsAdbConnectionManager
 import io.github.muntashirakon.adb.AdbPairingRequiredException
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.net.InetSocketAddress
+import java.net.Socket
 import java.nio.charset.StandardCharsets
 import java.security.KeyFactory
 import java.security.KeyPairGenerator
@@ -86,6 +88,11 @@ object WirelessAdbManager {
             "sleep 0.5; echo STARTED"
 
     private val managerLock = Any()
+
+    // Persistent daemon executor so NsdManager late callbacks on ConnectivityThread never throw RejectedExecutionException.
+    private val nsdExecutor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "HotspotNsd").apply { isDaemon = true }
+    }
 
     @Volatile
     private var cachedManager: AppAdbConnectionManager? = null
@@ -164,23 +171,45 @@ object WirelessAdbManager {
         var manager: AppAdbConnectionManager? = null
 
         return try {
-            if (canToggleAdbWifi) {
-                val alreadyEnabled = runCatching {
-                    Settings.Global.getInt(appCtx.contentResolver, "adb_wifi_enabled", 0) == 1
-                }.getOrDefault(false)
-                if (!alreadyEnabled) {
-                    val ok = runCatching {
-                        Settings.Global.putInt(appCtx.contentResolver, "adb_wifi_enabled", 1)
-                    }.getOrDefault(false)
-                    if (ok) {
-                        enabledAdbWifiByUs = true
-                        Thread.sleep(900L)
+            manager = getConnectionManager(appCtx)
+
+            // Fast path: if loopback ADB tcpip (127.0.0.1:5555) is already open, connect immediately without mDNS.
+            var connected: AdbResult? = null
+            if (isTcpPortOpen(LOCALHOST, LEGACY_TCPIP_PORT, 350)) {
+                val direct = try {
+                    if (manager.connect(LOCALHOST, LEGACY_TCPIP_PORT)) {
+                        AdbResult(ok = true, message = "Connected to $LOCALHOST:$LEGACY_TCPIP_PORT")
+                    } else {
+                        null
                     }
+                } catch (_: AdbPairingRequiredException) {
+                    null
+                } catch (_: Throwable) {
+                    null
+                }
+                if (direct != null) {
+                    connected = direct
                 }
             }
 
-            manager = getConnectionManager(appCtx)
-            val connected = connectToLocalAdb(appCtx, manager)
+            if (connected == null) {
+                if (canToggleAdbWifi) {
+                    val alreadyEnabled = runCatching {
+                        Settings.Global.getInt(appCtx.contentResolver, "adb_wifi_enabled", 0) == 1
+                    }.getOrDefault(false)
+                    if (!alreadyEnabled) {
+                        val ok = runCatching {
+                            Settings.Global.putInt(appCtx.contentResolver, "adb_wifi_enabled", 1)
+                        }.getOrDefault(false)
+                        if (ok) {
+                            enabledAdbWifiByUs = true
+                            Thread.sleep(900L)
+                        }
+                    }
+                }
+                connected = connectToLocalAdb(appCtx, manager)
+            }
+
             if (!connected.ok) {
                 return connected
             }
@@ -206,6 +235,17 @@ object WirelessAdbManager {
                     Settings.Global.putInt(appCtx.contentResolver, "adb_wifi_enabled", 0)
                 }
             }
+        }
+    }
+
+    private fun isTcpPortOpen(host: String, port: Int, timeoutMs: Int): Boolean {
+        return try {
+            Socket().use { socket ->
+                socket.connect(InetSocketAddress(host, port), timeoutMs)
+            }
+            true
+        } catch (_: Throwable) {
+            false
         }
     }
 
@@ -361,8 +401,8 @@ object WirelessAdbManager {
         val nsdManager = context.getSystemService(NsdManager::class.java) ?: return null
         val latch = CountDownLatch(1)
         val resolving = AtomicBoolean(false)
+        val finished = AtomicBoolean(false)
         val resolvedRef = AtomicReference<DiscoveredEndpoint?>(null)
-        val executor = Executors.newSingleThreadExecutor()
 
         var infoCallback: NsdManager.ServiceInfoCallback? = null
 
@@ -370,24 +410,31 @@ object WirelessAdbManager {
             override fun onDiscoveryStarted(regType: String) = Unit
             override fun onDiscoveryStopped(serviceType: String) = Unit
             override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) {
-                latch.countDown()
+                if (finished.compareAndSet(false, true)) {
+                    latch.countDown()
+                }
             }
             override fun onStopDiscoveryFailed(serviceType: String, errorCode: Int) = Unit
             override fun onServiceLost(serviceInfo: NsdServiceInfo) = Unit
 
             override fun onServiceFound(serviceInfo: NsdServiceInfo) {
-                if (!resolving.compareAndSet(false, true)) return
+                if (finished.get() || !resolving.compareAndSet(false, true)) return
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                     val cb = object : NsdManager.ServiceInfoCallback {
                         override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) {
-                            latch.countDown()
+                            if (finished.compareAndSet(false, true)) {
+                                latch.countDown()
+                            }
                         }
 
                         override fun onServiceUpdated(updated: NsdServiceInfo) {
+                            if (finished.get()) return
                             val host = updated.hostAddresses.firstOrNull()?.hostAddress ?: LOCALHOST
                             if (updated.port > 0) {
-                                resolvedRef.compareAndSet(null, DiscoveredEndpoint(host, updated.port))
-                                latch.countDown()
+                                if (finished.compareAndSet(false, true)) {
+                                    resolvedRef.compareAndSet(null, DiscoveredEndpoint(host, updated.port))
+                                    latch.countDown()
+                                }
                             }
                         }
 
@@ -395,24 +442,31 @@ object WirelessAdbManager {
                         override fun onServiceInfoCallbackUnregistered() = Unit
                     }
                     infoCallback = cb
-                    runCatching { nsdManager.registerServiceInfoCallback(serviceInfo, executor, cb) }
-                        .onFailure { latch.countDown() }
+                    runCatching { nsdManager.registerServiceInfoCallback(serviceInfo, nsdExecutor, cb) }
+                        .onFailure {
+                            if (finished.compareAndSet(false, true)) {
+                                latch.countDown()
+                            }
+                        }
                 } else {
                     @Suppress("DEPRECATION")
                     nsdManager.resolveService(
                         serviceInfo,
                         object : NsdManager.ResolveListener {
                             override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
-                                latch.countDown()
+                                if (finished.compareAndSet(false, true)) {
+                                    latch.countDown()
+                                }
                             }
 
                             override fun onServiceResolved(resolved: NsdServiceInfo) {
+                                if (finished.get()) return
                                 @Suppress("DEPRECATION")
                                 val host = resolved.host?.hostAddress ?: LOCALHOST
-                                if (resolved.port > 0) {
+                                if (resolved.port > 0 && finished.compareAndSet(false, true)) {
                                     resolvedRef.compareAndSet(null, DiscoveredEndpoint(host, resolved.port))
+                                    latch.countDown()
                                 }
-                                latch.countDown()
                             }
                         },
                     )
@@ -427,13 +481,13 @@ object WirelessAdbManager {
         } catch (_: Throwable) {
             null
         } finally {
+            finished.set(true)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 infoCallback?.let { cb ->
                     runCatching { nsdManager.unregisterServiceInfoCallback(cb) }
                 }
             }
             runCatching { nsdManager.stopServiceDiscovery(discoveryListener) }
-            executor.shutdownNow()
         }
     }
 
