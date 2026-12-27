@@ -68,6 +68,18 @@ Download the latest APK from the [Releases](../../releases) page and install it 
 
 ---
 
+## Tested Devices
+
+OEMs handle `SoftApConfiguration` and Quick Settings differently. Tested so far:
+
+| Device | Android / ROM | Supported Modes | Status |
+| :--- | :--- | :--- | :--- |
+| Motorola Edge 50 Neo | Android 16 (Hello UI) | 2.4 GHz, 5 GHz + Wi-Fi 6 | ✅ Working |
+
+> Tested HotspotTiles on another phone? Open a [Device Compatibility Report](../../issues/new?template=device_report.md) or a PR to add it to this table.
+
+---
+
 ## How It Works
 
 Android restricts `WifiManager.setSoftApConfiguration()` and `TetheringManager.startTethering()` to privileged system/shell callers. HotspotTiles uses built-in Wireless ADB (`libadb-android`) to launch a minimal background `app_process` daemon on `127.0.0.1:24567` running as `com.android.shell` (`uid=2000`). The app and Quick Settings tiles communicate with that local socket to read capabilities, update `SoftApConfiguration` (preserving your SSID and password), and cleanly restart tethering.
